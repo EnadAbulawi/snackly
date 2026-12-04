@@ -1,5 +1,7 @@
 # Snackly
 
+![Snackly · Snackbars for Flutter](assets/readme/cover.webp)
+
 Customizable Flutter snackbar overlays for confirmations, errors, actions, and
 loading states. Snackly uses the nearest Flutter `Overlay` and follows the
 caller's text direction, including Arabic and other RTL layouts.
@@ -7,14 +9,25 @@ caller's text direction, including Arabic and other RTL layouts.
 [![pub.dev](https://img.shields.io/pub/v/snackly.svg)](https://pub.dev/packages/snackly)
 [![Flutter checks](https://github.com/EnadAbulawi/snackly/actions/workflows/checks.yml/badge.svg)](https://github.com/EnadAbulawi/snackly/actions/workflows/checks.yml)
 
+## See it in action
+
+![Snackly playground showing a success notification at the bottom of a Flutter overlay](assets/readme/playground-success.png)
+
+| Arabic and right-to-left layout | Progress in dark mode |
+| --- | --- |
+| [![Outlined Arabic error with a retry action at the top of the overlay](assets/readme/playground-rtl.png)](assets/readme/playground-rtl.png) | [![Dark playground showing an upload at 45 percent](assets/readme/playground-loading.png)](assets/readme/playground-loading.png) |
+
+The playground lets you try five notification types, all four styles, and top
+or bottom placement. The preview uses the same Snackly API as your app.
+
 ## Install
 
 ```sh
 flutter pub add snackly
 ```
 
-Snackly 0.0.10 requires Flutter 3.32.1 and Dart 3.8.1 or newer. If your app
-already pins `^0.0.9`, update its constraint to `^0.0.10`.
+Snackly requires Flutter 3.32.1 and Dart 3.8.1 or newer. To upgrade from
+`0.0.10`, use `flutter pub add snackly:^0.0.11`.
 
 ## Show a notification
 
@@ -93,8 +106,10 @@ duration.
 
 ## Try the Arabic and English example
 
-The [example](example/lib/main.dart) demonstrates language switching, actions,
-loading with progress, and placement near the software keyboard.
+Open the [example](example/lib/main.dart) and choose a type, style, and
+placement. Switch between Arabic and English or toggle the dark theme in the
+header. Use **Retry** on an error to replace it with an upload at 45%, or enter a
+project name and press Enter to test a save while editing.
 
 ```sh
 cd example

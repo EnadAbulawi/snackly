@@ -1,3 +1,10 @@
+## 0.0.11
+
+- Refresh the README with a new cover and three screenshots captured from the runnable example. The gallery shows success, an Arabic RTL error with a retry action, and determinate progress in dark mode.
+- Redesign the Flutter playground with a responsive live overlay preview, controls for five notification types and four styles, and top or bottom placement.
+- Add in-app Arabic and English switching, light and dark themes, and a project-name field for trying a save notification. Retrying the example error replaces it with an upload at 45%.
+- Update the screenshots used by pub.dev. This release keeps the Snackly runtime API, dependencies, and minimum Flutter and Dart versions from 0.0.10.
+
 ## 0.0.10
 
 ### Fixed

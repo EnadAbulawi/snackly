@@ -1,6 +1,6 @@
 name: snackly
 description: Customizable Flutter snackbar overlays with accessible controls, loading indicators, and right-to-left layouts.
-version: 0.0.10
+version: 0.0.11
 repository: https://github.com/EnadAbulawi/snackly
 issue_tracker: https://github.com/EnadAbulawi/snackly/issues
 topics:
@@ -11,12 +11,12 @@ topics:
   - rtl
 
 screenshots:
-  - path: assets/screenshots/success.png
-    description: A success notification in Arabic.
-  - path: assets/screenshots/error.png
-    description: An error notification with a close button.
-  - path: assets/screenshots/progress.png
-    description: A notification with a progress indicator.
+  - path: assets/readme/playground-success.png
+    description: The Snackly playground with a success notification.
+  - path: assets/readme/playground-rtl.png
+    description: An Arabic right-to-left error notification with a retry action.
+  - path: assets/readme/playground-loading.png
+    description: A dark-mode preview with determinate upload progress.
 
 environment:
   sdk: ^3.8.1
