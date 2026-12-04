@@ -1,8 +1,17 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+// Required to inherit Material themes and localizations on Flutter 3.32.
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+
+import 'src/snackly_glass_surface.dart';
+import 'src/snackly_glass_theme.dart';
+
+export 'src/snackly_glass_theme.dart';
+
+part 'src/snackly_content.dart';
 
 /// The intent of a notification and its default colors and icon.
 enum SnackbarType { success, error, warning, info, loading, custom }
@@ -150,6 +159,7 @@ class Snackly {
     VoidCallback? onActionPressed,
     bool? showCloseButton,
     TextDirection? textDirection,
+    SnacklyGlassTheme? glassTheme,
   }) {
     show(
       context: context,
@@ -164,6 +174,7 @@ class Snackly {
       onActionPressed: onActionPressed,
       showCloseButton: showCloseButton,
       textDirection: textDirection,
+      glassTheme: glassTheme,
     );
   }
 
@@ -180,6 +191,7 @@ class Snackly {
     VoidCallback? onActionPressed,
     bool showCloseButton = true,
     TextDirection? textDirection,
+    SnacklyGlassTheme? glassTheme,
   }) {
     show(
       context: context,
@@ -194,6 +206,7 @@ class Snackly {
       onActionPressed: onActionPressed,
       showCloseButton: showCloseButton,
       textDirection: textDirection,
+      glassTheme: glassTheme,
     );
   }
 
@@ -210,6 +223,7 @@ class Snackly {
     VoidCallback? onActionPressed,
     bool? showCloseButton,
     TextDirection? textDirection,
+    SnacklyGlassTheme? glassTheme,
   }) {
     show(
       context: context,
@@ -224,6 +238,7 @@ class Snackly {
       onActionPressed: onActionPressed,
       showCloseButton: showCloseButton,
       textDirection: textDirection,
+      glassTheme: glassTheme,
     );
   }
 
@@ -240,6 +255,7 @@ class Snackly {
     VoidCallback? onActionPressed,
     bool? showCloseButton,
     TextDirection? textDirection,
+    SnacklyGlassTheme? glassTheme,
   }) {
     show(
       context: context,
@@ -254,6 +270,7 @@ class Snackly {
       onActionPressed: onActionPressed,
       showCloseButton: showCloseButton,
       textDirection: textDirection,
+      glassTheme: glassTheme,
     );
   }
 
@@ -265,22 +282,26 @@ class Snackly {
     required BuildContext context,
     required String title,
     String? message,
+    SnackbarStyle? style,
     bool showProgressIndicator = true,
     double? progressValue,
     VoidCallback? onTap,
     bool? showCloseButton,
     TextDirection? textDirection,
+    SnacklyGlassTheme? glassTheme,
   }) {
     show(
       context: context,
       title: title,
       message: message ?? '',
       type: SnackbarType.loading,
+      style: style,
       showProgressIndicator: showProgressIndicator,
       progressValue: progressValue,
       onTap: onTap,
       showCloseButton: showCloseButton,
       textDirection: textDirection,
+      glassTheme: glassTheme,
     );
   }
 
@@ -291,11 +312,14 @@ class Snackly {
 
   /// Shows a customized notification, replacing the current one.
   ///
+  /// Pass [glassTheme] to select the glass surface. Glass allows a message
+  /// without a title. [textDirection] can override the caller's direction.
+  ///
   /// Uses the nearest overlay and inherits the caller's text direction.
   /// Calls with an unmounted context or without an overlay are ignored.
   static void show({
     required BuildContext context,
-    required String title,
+    String title = '',
     required String message,
     SnackbarType type = SnackbarType.info,
     SnackbarPosition? position,
@@ -328,6 +352,7 @@ class Snackly {
     Widget? trailing,
     TextDirection? textDirection,
     String? closeButtonLabel,
+    SnacklyGlassTheme? glassTheme,
   }) {
     if (!context.mounted) return;
     final overlay = Overlay.maybeOf(context);
@@ -335,12 +360,23 @@ class Snackly {
 
     final effectivePosition = position ?? SnacklyConfig.defaultPosition;
     final effectiveStyle = style ?? SnacklyConfig.defaultStyle;
+    final glass = glassTheme;
+    final direction =
+        textDirection ?? Directionality.maybeOf(context) ?? TextDirection.ltr;
     final effectiveDuration = duration ?? SnacklyConfig.defaultDuration;
     final effectiveFontFamily = fontFamily ?? SnacklyConfig.defaultFontFamily;
     final effectiveBorderRadius =
-        borderRadius ?? SnacklyConfig.defaultBorderRadius;
-    final effectiveMargin = margin ?? SnacklyConfig.defaultMargin;
-    final effectivePadding = padding ?? SnacklyConfig.defaultPadding;
+        borderRadius ??
+        glass?.borderRadius ??
+        SnacklyConfig.defaultBorderRadius;
+    final effectiveMargin =
+        margin ??
+        glass?.margin.resolve(direction) ??
+        SnacklyConfig.defaultMargin;
+    final effectivePadding =
+        padding ??
+        glass?.padding.resolve(direction) ??
+        SnacklyConfig.defaultPadding;
 
     final theme =
         SnacklyConfig.themes[type] ?? SnacklyConfig.themes[SnackbarType.info]!;
@@ -352,8 +388,6 @@ class Snackly {
         SnacklyConfig.enableAutoHide &&
         type != SnackbarType.loading &&
         !(isAccessible && (hasAction || closeButton || onTap != null));
-    final direction =
-        textDirection ?? Directionality.maybeOf(context) ?? TextDirection.ltr;
     final dismissLabel =
         closeButtonLabel ??
         Localizations.of<MaterialLocalizations>(
@@ -380,6 +414,7 @@ class Snackly {
         type: type,
         theme: theme,
         style: effectiveStyle,
+        glassTheme: glass,
         position: effectivePosition,
         duration: effectiveDuration,
         icon: icon ?? _defaultIcon(type),
@@ -494,6 +529,7 @@ class _SnackbarWidget extends StatefulWidget {
   final SnackbarType type;
   final SnacklyTheme theme;
   final SnackbarStyle style;
+  final SnacklyGlassTheme? glassTheme;
   final SnackbarPosition position;
   final Duration duration;
   final IconData? icon;
@@ -534,6 +570,7 @@ class _SnackbarWidget extends StatefulWidget {
     required this.type,
     required this.theme,
     required this.style,
+    required this.glassTheme,
     required this.position,
     required this.duration,
     required this.borderRadius,
@@ -653,17 +690,20 @@ class _SnackbarWidgetState extends State<_SnackbarWidget>
   Widget build(BuildContext context) {
     final media = MediaQuery.maybeOf(context) ?? const MediaQueryData();
     final safe = media.padding;
+    final atTop = widget.position == SnackbarPosition.top;
+    final glass = widget.glassTheme != null;
     return Positioned(
-      top: widget.position == SnackbarPosition.top
-          ? safe.top + widget.margin.top
-          : null,
-      bottom: widget.position == SnackbarPosition.bottom
+      top: atTop || glass ? safe.top + widget.margin.top : null,
+      bottom: !atTop || glass
           ? math.max(safe.bottom, media.viewInsets.bottom) +
                 widget.margin.bottom
           : null,
       left: safe.left + widget.margin.left,
       right: safe.right + widget.margin.right,
       child: Align(
+        alignment: glass
+            ? (atTop ? Alignment.topCenter : Alignment.bottomCenter)
+            : Alignment.center,
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 560),
           child: SlideTransition(
@@ -677,6 +717,7 @@ class _SnackbarWidgetState extends State<_SnackbarWidget>
                   child: widget.themes.wrap(
                     Builder(
                       builder: (context) {
+                        if (glass) return _buildSnackbar(context);
                         return Material(
                           color: Colors.transparent,
                           child: _buildSnackbar(context),
@@ -695,19 +736,33 @@ class _SnackbarWidgetState extends State<_SnackbarWidget>
 
   Widget _buildSnackbar(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
+    final glass = widget.glassTheme;
     final filled =
-        widget.style == SnackbarStyle.filled ||
-        widget.style == SnackbarStyle.elevated;
+        glass == null &&
+        (widget.style == SnackbarStyle.filled ||
+            widget.style == SnackbarStyle.elevated);
     final accent =
         widget.backgroundColor ??
         widget.theme.backgroundColor ??
         colors.primary;
-    final background = filled ? accent : colors.surface;
+    final background = glass == null
+        ? (filled ? accent : colors.surface)
+        : widget.backgroundColor ?? glass.surfaceColor ?? colors.surface;
     final textColor =
         widget.textColor ??
+        glass?.textColor ??
         (filled ? widget.theme.textColor ?? Colors.white : colors.onSurface);
+    final glassAccent = switch (widget.type) {
+      SnackbarType.success => glass?.successColor,
+      SnackbarType.warning => glass?.warningColor,
+      SnackbarType.error => glass?.errorColor,
+      _ => null,
+    };
     final iconColor =
         widget.iconColor ??
+        glassAccent ??
+        glass?.accentColor ??
+        (glass == null ? null : colors.primary) ??
         (filled ? widget.theme.iconColor ?? textColor : textColor);
     final countdown = _countdown;
     final progress = widget.progressValue;
@@ -716,6 +771,35 @@ class _SnackbarWidgetState extends State<_SnackbarWidget>
         widget.showProgressIndicator &&
         (progress != null || countdown != null);
 
+    final content = Padding(
+      padding: widget.padding,
+      child: _SnackbarContent(
+        notification: widget,
+        textColor: textColor,
+        iconColor: iconColor,
+        onDismiss: _dismiss,
+      ),
+    );
+    final body = Stack(
+      children: [
+        content,
+        if (bottomProgress)
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            child: progress != null
+                ? _progressBar(progress, textColor, 3)
+                : ExcludeSemantics(
+                    child: AnimatedBuilder(
+                      animation: countdown!,
+                      builder: (context, child) =>
+                          _progressBar(1 - countdown.value, textColor, 3),
+                    ),
+                  ),
+          ),
+      ],
+    );
     return GestureDetector(
       onTap: widget.onTap,
       onVerticalDragStart: widget.enableSwipe ? (_) => _dragDistance = 0 : null,
@@ -727,35 +811,21 @@ class _SnackbarWidgetState extends State<_SnackbarWidget>
               if (_dragDistance.abs() >= 32) unawaited(_dismiss());
             }
           : null,
-      child: DecoratedBox(
-        decoration: _decoration(background, accent),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(widget.borderRadius),
-          child: Stack(
-            children: [
-              Padding(
-                padding: widget.padding,
-                child: _buildContent(context, textColor, iconColor),
+      child: glass == null
+          ? DecoratedBox(
+              decoration: _decoration(background, accent),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(widget.borderRadius),
+                child: body,
               ),
-              if (bottomProgress)
-                Positioned(
-                  left: 0,
-                  right: 0,
-                  bottom: 0,
-                  child: progress != null
-                      ? _progressBar(progress, textColor, 3)
-                      : ExcludeSemantics(
-                          child: AnimatedBuilder(
-                            animation: countdown!,
-                            builder: (context, child) =>
-                                _progressBar(1 - countdown.value, textColor, 3),
-                          ),
-                        ),
-                ),
-            ],
-          ),
-        ),
-      ),
+            )
+          : SnacklyGlassSurface(
+              theme: glass,
+              radius: widget.borderRadius,
+              color: background,
+              highlight: widget.backgroundGradient,
+              child: Material(type: MaterialType.transparency, child: body),
+            ),
     );
   }
 
@@ -800,188 +870,5 @@ class _SnackbarWidgetState extends State<_SnackbarWidget>
               ],
         );
     }
-  }
-
-  Widget _buildContent(BuildContext context, Color textColor, Color iconColor) {
-    final hasAction =
-        widget.actionLabel != null && widget.onActionPressed != null;
-    final action = hasAction ? _buildActionButton(textColor) : null;
-    final leading = widget.leading ?? _buildIcon(iconColor);
-    final trailing = widget.trailing;
-    final largeText = MediaQuery.textScalerOf(context).scale(14) > 18;
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final width = constraints.maxWidth;
-        final inlineAction = action != null && width >= 400 && !largeText;
-        final text = _buildTextContent(textColor);
-        final close = widget.showCloseButton
-            ? _buildCloseButton(iconColor)
-            : null;
-        final row = Row(
-          children: [
-            if (leading != null && width >= 120) ...[
-              ConstrainedBox(
-                constraints: BoxConstraints(maxWidth: width * 0.25),
-                child: leading,
-              ),
-              const SizedBox(width: 12),
-            ],
-            Expanded(child: text),
-            if (inlineAction) ...[
-              const SizedBox(width: 12),
-              ConstrainedBox(
-                constraints: BoxConstraints(maxWidth: width * 0.35),
-                child: action,
-              ),
-            ],
-            if (close != null && width >= 120) close,
-            if (trailing != null && width >= 200) ...[
-              const SizedBox(width: 8),
-              ConstrainedBox(
-                constraints: BoxConstraints(maxWidth: width * 0.20),
-                child: trailing,
-              ),
-            ],
-          ],
-        );
-        return Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            row,
-            if (action != null && !inlineAction)
-              Align(
-                alignment: AlignmentDirectional.centerEnd,
-                child: Padding(
-                  padding: const EdgeInsets.only(top: 8),
-                  child: action,
-                ),
-              ),
-            if (trailing != null && width < 200) trailing,
-            if (close != null && width < 120)
-              Align(alignment: AlignmentDirectional.centerEnd, child: close),
-          ],
-        );
-      },
-    );
-  }
-
-  Widget? _buildIcon(Color color) {
-    final Widget icon;
-    if (widget.customIcon != null) {
-      icon = widget.customIcon!;
-    } else if (widget.type == SnackbarType.loading &&
-        widget.showProgressIndicator &&
-        widget.progressValue == null) {
-      icon = ExcludeSemantics(
-        child: SizedBox.square(
-          dimension: 24,
-          child: CircularProgressIndicator(strokeWidth: 2.5, color: color),
-        ),
-      );
-    } else if (widget.icon != null) {
-      icon = Icon(widget.icon, color: color, size: 24);
-    } else {
-      return null;
-    }
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Padding(padding: const EdgeInsets.all(8), child: icon),
-    );
-  }
-
-  Widget _buildTextContent(Color color) {
-    final progress = widget.progressValue;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Semantics(
-          liveRegion: true,
-          container: true,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                widget.title,
-                style: TextStyle(
-                  fontSize: widget.titleFontSize ?? 16,
-                  color: color,
-                  fontWeight: widget.titleFontWeight ?? FontWeight.w600,
-                  fontFamily: widget.fontFamily,
-                  height: 1.2,
-                ),
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-              ),
-              if (widget.message.isNotEmpty) ...[
-                const SizedBox(height: 4),
-                Text(
-                  widget.message,
-                  style: TextStyle(
-                    fontSize: widget.fontSize ?? 14,
-                    color: color,
-                    fontWeight: widget.fontWeight ?? FontWeight.normal,
-                    fontFamily: widget.fontFamily,
-                    height: 1.3,
-                  ),
-                  maxLines: 3,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ],
-            ],
-          ),
-        ),
-        if (widget.showProgressIndicator &&
-            widget.type == SnackbarType.loading &&
-            progress != null) ...[
-          const SizedBox(height: 12),
-          _progressBar(progress, color, 4),
-        ],
-      ],
-    );
-  }
-
-  Widget _progressBar(double progress, Color color, double height) {
-    return LinearProgressIndicator(
-      value: progress,
-      backgroundColor: color.withValues(alpha: 0.2),
-      color: color,
-      minHeight: height,
-    );
-  }
-
-  Widget _buildActionButton(Color textColor) {
-    return TextButton(
-      onPressed: widget.onActionPressed,
-      style: TextButton.styleFrom(
-        foregroundColor:
-            widget.actionColor ?? widget.theme.actionColor ?? textColor,
-        backgroundColor: textColor.withValues(alpha: 0.10),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-        minimumSize: const Size(48, 48),
-        tapTargetSize: MaterialTapTargetSize.padded,
-      ),
-      child: Text(
-        widget.actionLabel!,
-        softWrap: true,
-        textAlign: TextAlign.center,
-        style: const TextStyle(fontWeight: FontWeight.w600),
-      ),
-    );
-  }
-
-  Widget _buildCloseButton(Color color) {
-    return IconButton(
-      onPressed: _dismiss,
-      icon: const Icon(Icons.close, size: 20),
-      color: color,
-      tooltip: widget.closeButtonLabel,
-      constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-    );
   }
 }

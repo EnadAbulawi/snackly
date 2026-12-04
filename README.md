@@ -27,7 +27,7 @@ flutter pub add snackly
 ```
 
 Snackly requires Flutter 3.32.1 and Dart 3.8.1 or newer. To upgrade from
-`0.0.10`, use `flutter pub add snackly:^0.0.11`.
+`0.0.11`, use `flutter pub add "snackly:^0.0.12"`.
 
 ## Show a notification
 
@@ -104,12 +104,49 @@ showing a notification. An explicit `showCloseButton` overrides the global
 setting. `Snackly.error` defaults to a visible close button and the long
 duration.
 
+## Glass notifications
+
+```dart
+import 'package:flutter/widgets.dart';
+import 'package:snackly/snackly.dart';
+
+Snackly.show(
+  context: context,
+  message: 'تحقّق من اتصالك ثم أعد محاولة رفع الملفات.',
+  type: SnackbarType.error,
+  glassTheme: SnacklyGlassTheme.noor,
+  textDirection: TextDirection.rtl,
+  actionLabel: 'إعادة المحاولة',
+  onActionPressed: retryUpload,
+  showCloseButton: true,
+  closeButtonLabel: 'إغلاق',
+);
+```
+
+Pass `glassTheme` to select glass for a single notification. The four existing
+`SnackbarStyle` values and their default behavior stay available. A glass
+notification can omit its title and scroll if its content exceeds the space
+above the keyboard or within the overlay.
+
+- `const SnacklyGlassTheme()` uses the host Material surface and text colors.
+- `SnacklyGlassTheme.noor` uses Noor's dark card material and palette.
+  `SnacklyGlassTheme.light` is Snackly's light adaptation.
+- Use `copyWith` to adjust blur sigma, corner radius, surface tint and opacity,
+  highlight, rim, type accents, typography, spacing, or icon visibility.
+  Direct `Snackly.show` color, radius, margin, and padding overrides take
+  precedence. Supply your own `icon`, `customIcon`, or `leading` as usual.
+- `copyWith(blurSigma: 0)` uses an opaque backing. High contrast also uses the
+  opaque backing. The blur samples the app's existing content within the card
+  bounds, so the host can keep its own background.
+
 ## Try the Arabic and English example
 
 Open the [example](example/lib/main.dart) and choose a type, style, and
 placement. Switch between Arabic and English or toggle the dark theme in the
-header. Use **Retry** on an error to replace it with an upload at 45%, or enter a
-project name and press Enter to test a save while editing.
+header. Pick **Glass** for the Noor, light, and photo backdrops and controls
+for opaque glass and custom colors. Use **Retry** on an error to replace it
+with an upload at 45%, or enter a project name and press Enter to test a save
+while editing.
 
 ```sh
 cd example

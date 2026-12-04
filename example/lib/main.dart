@@ -1,3 +1,5 @@
+// The playground runs on the same SDK range as Snackly.
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:snackly/snackly.dart';
@@ -37,6 +39,7 @@ class _SnacklyExampleState extends State<SnacklyExample> {
       title: 'Snackly Playground',
       locale: Locale(_arabic ? 'ar' : 'en'),
       supportedLocales: const [Locale('en'), Locale('ar')],
+      // ignore: deprecated_member_use
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
       theme: _theme(Brightness.light),
       darkTheme: _theme(Brightness.dark),
@@ -62,14 +65,21 @@ class _Playground extends StatefulWidget {
   State<_Playground> createState() => _PlaygroundState();
 }
 
+enum _PreviewStyle { filled, outlined, minimal, elevated, glass }
+
+enum _PreviewBackground { noor, light, photo }
+
 class _PlaygroundState extends State<_Playground> {
   final _anchor = GlobalKey();
   final _previewPanel = GlobalKey();
   late final OverlayEntry _workspace;
 
   SnackbarType _type = SnackbarType.success;
-  SnackbarStyle _style = SnackbarStyle.filled;
+  _PreviewStyle _style = _PreviewStyle.filled;
   SnackbarPosition _position = SnackbarPosition.bottom;
+  _PreviewBackground _background = _PreviewBackground.noor;
+  bool _opaqueGlass = false;
+  bool _customGlass = false;
 
   @override
   void initState() {
@@ -102,7 +112,9 @@ class _PlaygroundState extends State<_Playground> {
         _copy(
           context,
           'Check your connection and try again.',
-          'تحقّق من الاتصال وحاول مرة أخرى.',
+          _style == _PreviewStyle.glass
+              ? 'تحقّق من اتصالك بالإنترنت ثم أعد محاولة رفع الملفات. تبقى الملفات المحفوظة في مساحة العمل متاحة حتى تتمكّن من المتابعة.'
+              : 'تحقّق من الاتصال وحاول مرة أخرى.',
         ),
       ),
       SnackbarType.warning => (
@@ -131,7 +143,14 @@ class _PlaygroundState extends State<_Playground> {
       title: title,
       message: message,
       type: notice,
-      style: _style,
+      style: switch (_style) {
+        _PreviewStyle.filled || _PreviewStyle.glass => SnackbarStyle.filled,
+        _PreviewStyle.outlined => SnackbarStyle.outlined,
+        _PreviewStyle.minimal => SnackbarStyle.minimal,
+        _PreviewStyle.elevated => SnackbarStyle.elevated,
+      },
+      glassTheme: _style == _PreviewStyle.glass ? _glassTheme() : null,
+      textDirection: Directionality.of(context),
       position: _position,
       duration: const Duration(seconds: 8),
       showCloseButton: true,
@@ -156,6 +175,23 @@ class _PlaygroundState extends State<_Playground> {
         curve: Curves.easeOutCubic,
       );
     }
+  }
+
+  SnacklyGlassTheme _glassTheme() {
+    var theme = _background == _PreviewBackground.light
+        ? SnacklyGlassTheme.light
+        : SnacklyGlassTheme.noor;
+    if (_customGlass) {
+      theme = theme.copyWith(
+        surfaceColor: const Color(0xFF211838),
+        borderColor: const Color(0xFFD9C2FF),
+        textColor: const Color(0xFFF5EDFF),
+        secondaryTextColor: const Color(0xFFD9C2FF),
+        accentColor: const Color(0xFFC5A9FF),
+        successColor: const Color(0xFFC5A9FF),
+      );
+    }
+    return _opaqueGlass ? theme.copyWith(blurSigma: 0) : theme;
   }
 
   @override
@@ -317,31 +353,37 @@ class _PlaygroundState extends State<_Playground> {
             ],
           ),
           const SizedBox(height: 20),
-          DropdownMenu<SnackbarStyle>(
+          DropdownMenu<_PreviewStyle>(
             key: ValueKey(Localizations.localeOf(context)),
             initialSelection: _style,
             expandedInsets: EdgeInsets.zero,
             label: Text(_copy(context, 'Style', 'النمط')),
             dropdownMenuEntries: [
               DropdownMenuEntry(
-                value: SnackbarStyle.filled,
+                value: _PreviewStyle.filled,
                 label: _copy(context, 'Filled', 'ممتلئ'),
               ),
               DropdownMenuEntry(
-                value: SnackbarStyle.outlined,
+                value: _PreviewStyle.outlined,
                 label: _copy(context, 'Outlined', 'محدّد'),
               ),
               DropdownMenuEntry(
-                value: SnackbarStyle.minimal,
+                value: _PreviewStyle.minimal,
                 label: _copy(context, 'Minimal', 'بسيط'),
               ),
               DropdownMenuEntry(
-                value: SnackbarStyle.elevated,
+                value: _PreviewStyle.elevated,
                 label: _copy(context, 'Elevated', 'بارز'),
+              ),
+              DropdownMenuEntry(
+                value: _PreviewStyle.glass,
+                label: _copy(context, 'Glass', 'زجاجي'),
               ),
             ],
             onSelected: (style) {
-              if (style != null) setState(() => _style = style);
+              if (style == null) return;
+              setState(() => _style = style);
+              _workspace.markNeedsBuild();
             },
           ),
           const SizedBox(height: 15),
@@ -368,6 +410,55 @@ class _PlaygroundState extends State<_Playground> {
             onSelectionChanged: (selection) =>
                 setState(() => _position = selection.single),
           ),
+          if (_style == _PreviewStyle.glass) ...[
+            const SizedBox(height: 16),
+            Text(
+              _copy(context, 'Preview backdrop', 'خلفية المعاينة'),
+              style: theme.textTheme.labelLarge,
+            ),
+            Wrap(
+              spacing: 6,
+              children: [
+                for (final background in _PreviewBackground.values)
+                  ChoiceChip(
+                    label: Text(switch (background) {
+                      _PreviewBackground.noor => _copy(context, 'Noor', 'نور'),
+                      _PreviewBackground.light => _copy(
+                        context,
+                        'Light',
+                        'فاتحة',
+                      ),
+                      _PreviewBackground.photo => _copy(
+                        context,
+                        'Photo',
+                        'صورة',
+                      ),
+                    }),
+                    selected: _background == background,
+                    showCheckmark: false,
+                    onSelected: (_) {
+                      setState(() => _background = background);
+                      _workspace.markNeedsBuild();
+                    },
+                  ),
+              ],
+            ),
+            Wrap(
+              spacing: 6,
+              children: [
+                FilterChip(
+                  label: Text(_copy(context, 'Opaque', 'معتم')),
+                  selected: _opaqueGlass,
+                  onSelected: (value) => setState(() => _opaqueGlass = value),
+                ),
+                FilterChip(
+                  label: Text(_copy(context, 'Custom colors', 'ألوان مخصصة')),
+                  selected: _customGlass,
+                  onSelected: (value) => setState(() => _customGlass = value),
+                ),
+              ],
+            ),
+          ],
           const SizedBox(height: 18),
           FilledButton.icon(
             onPressed: () => _show(reveal: true),
@@ -458,81 +549,165 @@ class _PlaygroundState extends State<_Playground> {
     return Material(
       key: _anchor,
       color: colors.surface,
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.all(20),
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 520),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Row(
-                  children: [
-                    CircleAvatar(
-                      radius: 17,
-                      backgroundColor: colors.primaryContainer,
-                      foregroundColor: colors.onPrimaryContainer,
-                      child: const Icon(Icons.folder_copy_outlined, size: 16),
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          if (_style == _PreviewStyle.glass)
+            _GlassPreviewBackdrop(background: _background),
+          SingleChildScrollView(
+            padding: const EdgeInsets.all(20),
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 520),
+                child: Material(
+                  color: _style == _PreviewStyle.glass
+                      ? colors.surface.withValues(alpha: .94)
+                      : Colors.transparent,
+                  borderRadius: BorderRadius.circular(16),
+                  child: Padding(
+                    padding: _style == _PreviewStyle.glass
+                        ? const EdgeInsets.all(14)
+                        : EdgeInsets.zero,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Row(
+                          children: [
+                            CircleAvatar(
+                              radius: 17,
+                              backgroundColor: colors.primaryContainer,
+                              foregroundColor: colors.onPrimaryContainer,
+                              child: const Icon(
+                                Icons.folder_copy_outlined,
+                                size: 16,
+                              ),
+                            ),
+                            const SizedBox(width: 9),
+                            Expanded(
+                              child: Text(
+                                _copy(context, 'Workspace', 'مساحة العمل'),
+                                style: theme.textTheme.labelLarge,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 16),
+                        Text(
+                          _copy(context, 'Project settings', 'إعدادات المشروع'),
+                          style: theme.textTheme.titleLarge?.copyWith(
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                        const SizedBox(height: 14),
+                        TextField(
+                          key: const ValueKey('project-name'),
+                          decoration: InputDecoration(
+                            labelText: _copy(
+                              context,
+                              'Project name',
+                              'اسم المشروع',
+                            ),
+                            hintText: _copy(
+                              context,
+                              'Release notes',
+                              'ملاحظات الإصدار',
+                            ),
+                            helperText: _copy(
+                              context,
+                              'Press Enter to preview a save.',
+                              'اضغط إدخال لمعاينة الحفظ.',
+                            ),
+                            helperMaxLines: 2,
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                          ),
+                          textInputAction: TextInputAction.done,
+                          onSubmitted: (value) => _show(
+                            type: SnackbarType.success,
+                            savedName: value.trim().isEmpty
+                                ? null
+                                : value.trim(),
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        Align(
+                          alignment: AlignmentDirectional.centerStart,
+                          child: OutlinedButton(
+                            onPressed: () => _show(type: SnackbarType.success),
+                            child: Text(
+                              _copy(context, 'Save changes', 'احفظ التغييرات'),
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
-                    const SizedBox(width: 9),
-                    Expanded(
-                      child: Text(
-                        _copy(context, 'Workspace', 'مساحة العمل'),
-                        style: theme.textTheme.labelLarge,
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 16),
-                Text(
-                  _copy(context, 'Project settings', 'إعدادات المشروع'),
-                  style: theme.textTheme.titleLarge?.copyWith(
-                    fontWeight: FontWeight.w800,
                   ),
                 ),
-                const SizedBox(height: 14),
-                TextField(
-                  key: const ValueKey('project-name'),
-                  decoration: InputDecoration(
-                    labelText: _copy(context, 'Project name', 'اسم المشروع'),
-                    hintText: _copy(
-                      context,
-                      'Release notes',
-                      'ملاحظات الإصدار',
-                    ),
-                    helperText: _copy(
-                      context,
-                      'Press Enter to preview a save.',
-                      'اضغط إدخال لمعاينة الحفظ.',
-                    ),
-                    helperMaxLines: 2,
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                  ),
-                  textInputAction: TextInputAction.done,
-                  onSubmitted: (value) => _show(
-                    type: SnackbarType.success,
-                    savedName: value.trim().isEmpty ? null : value.trim(),
-                  ),
-                ),
-                const SizedBox(height: 12),
-                Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: OutlinedButton(
-                    onPressed: () => _show(type: SnackbarType.success),
-                    child: Text(
-                      _copy(context, 'Save changes', 'احفظ التغييرات'),
-                    ),
-                  ),
-                ),
-              ],
+              ),
             ),
           ),
-        ),
+        ],
       ),
     );
   }
+}
+
+class _GlassPreviewBackdrop extends StatelessWidget {
+  const _GlassPreviewBackdrop({required this.background});
+
+  final _PreviewBackground background;
+
+  @override
+  Widget build(BuildContext context) => switch (background) {
+    _PreviewBackground.noor => const CustomPaint(
+      painter: _NoorAmbientPainter(),
+    ),
+    _PreviewBackground.light => const DecoratedBox(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFFC5EDD8), Color(0xFFFAF4E4), Color(0xFFF2D8A5)],
+        ),
+      ),
+    ),
+    _PreviewBackground.photo => Image.asset(
+      'assets/glass-backdrop.webp',
+      fit: BoxFit.cover,
+      excludeFromSemantics: true,
+    ),
+  };
+}
+
+class _NoorAmbientPainter extends CustomPainter {
+  const _NoorAmbientPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final bounds = Offset.zero & size;
+    canvas.drawRect(bounds, Paint()..color = const Color(0xFF080D0B));
+    void glow(Offset center, double radius, Color color) {
+      final shader = RadialGradient(
+        colors: [color, color.withValues(alpha: 0)],
+      ).createShader(Rect.fromCircle(center: center, radius: radius));
+      canvas.drawRect(bounds, Paint()..shader = shader);
+    }
+
+    glow(
+      Offset(size.width * .88, size.height * .12),
+      size.width * .85,
+      const Color(0xA52B896B),
+    );
+    glow(
+      Offset(size.width * .03, size.height * .67),
+      size.width * .80,
+      const Color(0x855F5030),
+    );
+  }
+
+  @override
+  bool shouldRepaint(_NoorAmbientPainter oldDelegate) => false;
 }
 
 class _Panel extends StatelessWidget {
