@@ -4,6 +4,7 @@
 - Bound the backdrop blur to the notification and keep text and controls sharp. Glass becomes opaque in high contrast or when blur is set to zero.
 - Support title-free glass messages and let long text wrap and scroll within the available safe space. Preserve the existing styles and notification lifecycle.
 - Add dark, light, and photo backdrops, an opaque preview, and custom colors to the playground.
+- Include screenshots of Noor glass, light glass, and Arabic glass over a photo in the README and pub.dev gallery.
 - Cover long Arabic text, explicit RTL under either parent direction, actions, dismissal, high contrast, and keyboard placement in regression tests.
 - Keep the existing Flutter SDK range with targeted Material compatibility annotations and strict analysis in CI.
 

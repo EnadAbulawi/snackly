@@ -106,6 +106,12 @@ duration.
 
 ## Glass notifications
 
+![Noor glass success notification over green and gold lighting](assets/readme/glass-noor.webp)
+
+| Arabic glass over a photo | Light glass warning |
+| --- | --- |
+| [![Arabic glass error notification with a retry action over an olive grove](assets/readme/glass-photo-rtl.webp)](assets/readme/glass-photo-rtl.webp) | [![Light glass warning notification in the playground](assets/readme/glass-light.webp)](assets/readme/glass-light.webp) |
+
 ```dart
 import 'package:flutter/widgets.dart';
 import 'package:snackly/snackly.dart';

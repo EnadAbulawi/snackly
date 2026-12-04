@@ -11,12 +11,12 @@ topics:
   - rtl
 
 screenshots:
-  - path: assets/readme/playground-success.png
-    description: The Snackly playground with a success notification.
-  - path: assets/readme/playground-rtl.png
-    description: An Arabic right-to-left error notification with a retry action.
-  - path: assets/readme/playground-loading.png
-    description: A dark-mode preview with determinate upload progress.
+  - path: assets/readme/glass-noor.webp
+    description: A success notification using the Noor glass style over green and gold lighting.
+  - path: assets/readme/glass-photo-rtl.webp
+    description: A glass notification with a long Arabic error message and retry action over a photo.
+  - path: assets/readme/glass-light.webp
+    description: A warning notification in Snackly's light glass style.
 
 environment:
   sdk: ^3.8.1
