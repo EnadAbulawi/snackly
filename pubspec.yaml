@@ -1,25 +1,26 @@
 name: snackly
-description: A beautiful, customizable and feature-rich snackbar package for Flutter with Arabic support
-version: 0.0.8
-homepage: https://github.com/EnadAbulawi/snackly
+description: Customizable Flutter snackbar overlays with accessible controls, loading indicators, and right-to-left layouts.
+version: 0.0.10
 repository: https://github.com/EnadAbulawi/snackly
-license: MI
+issue_tracker: https://github.com/EnadAbulawi/snackly/issues
+topics:
+  - snackbar
+  - notifications
+  - overlay
+  - accessibility
+  - rtl
 
 screenshots:
   - path: assets/screenshots/success.png
-    description: A success snackbar with RTL Arabic text
+    description: A success notification in Arabic.
   - path: assets/screenshots/error.png
-    description: An error snackbar with LTR Arabic text
-  - path: assets/screenshots/warning.png
-    description: A warning snackbar with RTL Arabic text
-  - path: assets/screenshots/info.png
-    description: An info snackbar with LTR Arabic text
+    description: An error notification with a close button.
   - path: assets/screenshots/progress.png
-    description: An info snackbar with LTR Arabic text
+    description: A notification with a progress indicator.
 
 environment:
   sdk: ^3.8.1
-  flutter: ">=1.17.0"
+  flutter: ">=3.32.1"
 
 dependencies:
   flutter:
@@ -30,39 +31,5 @@ dev_dependencies:
     sdk: flutter
   flutter_lints: ^5.0.0
 
-# For information on the generic Dart part of this file, see the
-# following page: https://dart.dev/tools/pub/pubspec
-
-# The following section is specific to Flutter packages.
 flutter:
   uses-material-design: true
-  # To add assets to your package, add an assets section, like this:
-  assets:
-    - assets/
-  #   - images/a_dot_ham.jpeg
-  #
-  # For details regarding assets in packages, see
-  # https://flutter.dev/to/asset-from-package
-  #
-  # An image asset can refer to one or more resolution-specific "variants", see
-  # https://flutter.dev/to/resolution-aware-images
-
-  # To add custom fonts to your package, add a fonts section here,
-  # in this "flutter" section. Each entry in this list should have a
-  # "family" key with the font family name, and a "fonts" key with a
-  # list giving the asset and other descriptors for the font. For
-  # example:
-  # fonts:
-  #   - family: Schyler
-  #     fonts:
-  #       - asset: fonts/Schyler-Regular.ttf
-  #       - asset: fonts/Schyler-Italic.ttf
-  #         style: italic
-  #   - family: Trajan Pro
-  #     fonts:
-  #       - asset: fonts/TrajanPro.ttf
-  #       - asset: fonts/TrajanPro_Bold.ttf
-  #         weight: 700
-  #
-  # For details regarding fonts in packages, see
-  # https://flutter.dev/to/font-from-package

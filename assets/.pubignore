@@ -1,0 +1,5 @@
+logo.png
+screenshots/*.png
+!screenshots/success.png
+!screenshots/error.png
+!screenshots/progress.png
